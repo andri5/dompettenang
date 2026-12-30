@@ -173,7 +173,7 @@ export function RegisterPage() {
           )}
           {captcha?.misconfigured && (
             <p className="text-[11px] text-amber-700">
-              Captcha aktif tetapi kunci Turnstile belum diset di server.
+              Verifikasi captcha sedang dinonaktifkan sementara. Kamu tetap bisa mendaftar.
             </p>
           )}
 

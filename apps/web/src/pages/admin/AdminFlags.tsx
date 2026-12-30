@@ -3,12 +3,14 @@ import { Flag } from 'lucide-react';
 import api from '@/lib/api';
 import { Card } from '@/components/ui';
 import { useToast } from '@/hooks/useToast';
+import { useCaptchaConfig } from '@/hooks/useCaptchaConfig';
 import type { FeatureFlag } from '@/hooks/useFeatureFlags';
 import { cn } from '@/lib/utils';
 
 export function AdminFlags() {
   const toast = useToast();
   const qc = useQueryClient();
+  const { data: captcha } = useCaptchaConfig();
 
   const { data: flags = [], isLoading } = useQuery({
     queryKey: ['admin', 'feature-flags'],
@@ -54,11 +56,27 @@ export function AdminFlags() {
                       <p className="mt-1 break-words text-sm text-muted">{flag.description}</p>
                     )}
                     {flag.key === 'captcha_auth' && (
-                      <p className="mt-1 text-xs text-muted">
-                        Butuh <span className="font-mono">TURNSTILE_SITE_KEY</span> &{' '}
-                        <span className="font-mono">TURNSTILE_SECRET_KEY</span> di API. Berlaku di
-                        Login, Register & Lupa Password (web + mobile).
-                      </p>
+                      <>
+                        <p className="mt-1 text-xs text-muted">
+                          Butuh <span className="font-mono">TURNSTILE_SITE_KEY</span> &{' '}
+                          <span className="font-mono">TURNSTILE_SECRET_KEY</span> di API. Berlaku di
+                          Login, Register & Lupa Password (web + mobile).
+                        </p>
+                        {captcha && (
+                          <p
+                            className={cn(
+                              'mt-1 text-xs font-semibold',
+                              captcha.enabled ? 'text-emerald-700' : 'text-amber-700'
+                            )}
+                          >
+                            {captcha.enabled
+                              ? 'Aktif — widget Turnstile tampil di login, register & lupa password.'
+                              : captcha.misconfigured
+                                ? 'Belum aktif — kunci Turnstile belum diset di API. Captcha dilewati (fail-open) supaya login tetap bisa.'
+                                : 'Nonaktif — flag mati atau kunci Turnstile belum diset.'}
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

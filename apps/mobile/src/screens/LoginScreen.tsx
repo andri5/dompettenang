@@ -130,7 +130,7 @@ export function LoginScreen({ navigation }: Props) {
             ) : null}
             {captcha?.misconfigured ? (
               <Text style={{ color: colors.amber, fontSize: r.ms(12), fontWeight: '700', marginBottom: 10 }}>
-                Captcha aktif di admin, tetapi kunci Turnstile belum diset di server.
+                Verifikasi captcha dinonaktifkan sementara. Kamu tetap bisa masuk.
               </Text>
             ) : null}
             {captchaConfigError ? (
