@@ -206,6 +206,49 @@ UI web menampilkan satu kalimat dari `expenseChangePct` / nominal, caption sampa
 
 ---
 
+## Debts / Installments (Pro)
+
+Semua endpoint di bawah butuh auth + plan Pro (atau ADMIN). Free → `403` `PRO_REQUIRED`. Flag admin `debts` (default ON) mengontrol tampilan menu di web.
+
+```
+GET    /debts
+GET    /debts?dueSoon=1   # aktif, jatuh tempo ≤7 hari atau terlambat
+POST   /debts
+PATCH  /debts/:id
+DELETE /debts/:id
+POST   /debts/:id/payments
+```
+
+### Create debt
+```
+POST /debts
+{
+  "name": "Cicilan motor",
+  "creditor": "Dealer",
+  "originalAmount": 15000000,
+  "remainingAmount": 9000000,
+  "installmentAmount": 1500000,
+  "dueDay": 10,
+  "nextDueDate": "2026-12-10",
+  "notes": "opsional"
+}
+```
+
+`dueDay` 1–28. Jika `nextDueDate` kosong, dihitung dari `dueDay` (bulan berjalan atau berikutnya). Model v1: sisa pokok − pembayaran (bukan amortisasi bunga).
+
+### Record payment
+```
+POST /debts/:id/payments
+{
+  "amount": 1500000,
+  "paidAt": "2026-11-12",
+  "note": "opsional",
+  "createExpense": true
+}
+```
+
+`createExpense` default `true` — membuat pengeluaran kategori Tagihan/Lainnya dan mengaitkan `expenseId` di `DebtPayment`. Sisa 0 → status `PAID_OFF`; jika belum lunas, `nextDueDate` maju satu bulan.
+
 ## Pro Lifetime (transfer manual)
 
 ```

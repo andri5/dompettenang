@@ -138,6 +138,67 @@ export const savingsSchema = z.object({
     .or(z.literal('')),
 });
 
+export const debtSchema = z.object({
+  name: safeName('Nama utang', 2, 80),
+  creditor: z
+    .string()
+    .trim()
+    .max(80, 'Kreditur maksimal 80 karakter')
+    .refine((v) => !v || isSafePlainText(v), 'Kreditur mengandung karakter tidak diizinkan')
+    .optional()
+    .or(z.literal('')),
+  originalAmount: z
+    .number({ error: 'Jumlah awal harus angka' })
+    .positive('Jumlah awal harus lebih dari 0')
+    .max(VALIDATION.AMOUNT_MAX, 'Jumlah terlalu besar'),
+  remainingAmount: z
+    .number({ error: 'Sisa utang harus angka' })
+    .min(0, 'Sisa utang tidak boleh negatif')
+    .max(VALIDATION.AMOUNT_MAX, 'Jumlah terlalu besar')
+    .optional(),
+  installmentAmount: z
+    .number({ error: 'Cicilan harus angka' })
+    .positive('Cicilan harus lebih dari 0')
+    .max(VALIDATION.AMOUNT_MAX, 'Jumlah terlalu besar'),
+  dueDay: z
+    .number({ error: 'Tanggal jatuh tempo harus angka' })
+    .int('Tanggal jatuh tempo harus bilangan bulat')
+    .min(1, 'Tanggal jatuh tempo minimal 1')
+    .max(28, 'Tanggal jatuh tempo maksimal 28'),
+  nextDueDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal tidak valid')
+    .optional()
+    .or(z.literal('')),
+  notes: z
+    .string()
+    .trim()
+    .max(VALIDATION.DESCRIPTION_MAX_LENGTH)
+    .refine((v) => !v || isSafePlainText(v), 'Catatan mengandung karakter tidak diizinkan')
+    .optional()
+    .or(z.literal('')),
+});
+
+export const debtPaymentSchema = z.object({
+  amount: z
+    .number({ error: 'Jumlah harus angka' })
+    .positive('Jumlah harus lebih dari 0')
+    .max(VALIDATION.AMOUNT_MAX, 'Jumlah terlalu besar'),
+  paidAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal tidak valid')
+    .optional()
+    .or(z.literal('')),
+  note: z
+    .string()
+    .trim()
+    .max(VALIDATION.DESCRIPTION_MAX_LENGTH)
+    .refine((v) => !v || isSafePlainText(v), 'Catatan mengandung karakter tidak diizinkan')
+    .optional()
+    .or(z.literal('')),
+  createExpense: z.boolean().optional(),
+});
+
 export const recurringSchema = z.object({
   categoryId: z.string().uuid('Kategori tidak valid'),
   amount: z
@@ -187,5 +248,7 @@ export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export type CategoryFormData = z.infer<typeof categorySchema>;
 export type ExpenseFormData = z.infer<typeof expenseSchema>;
 export type SavingsFormData = z.infer<typeof savingsSchema>;
+export type DebtFormData = z.infer<typeof debtSchema>;
+export type DebtPaymentFormData = z.infer<typeof debtPaymentSchema>;
 export type RecurringFormData = z.infer<typeof recurringSchema>;
 export type FeedbackFormData = z.infer<typeof feedbackSchema>;

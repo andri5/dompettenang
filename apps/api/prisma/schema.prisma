@@ -45,6 +45,11 @@ enum Gender {
   OTHER
 }
 
+enum DebtStatus {
+  ACTIVE
+  PAID_OFF
+}
+
 // ==================== USERS ====================
 model User {
   id           String    @id @default(uuid())
@@ -69,6 +74,7 @@ model User {
   passwordResets PasswordResetToken[]
   recurringTransactions RecurringTransaction[]
   savingsGoals          SavingsGoal[]
+  debts                 Debt[]
   auditLogs             AuditLog[]
   visitEvents           VisitEvent[]
   featureFlags         FeatureFlag[]
@@ -165,8 +171,9 @@ model Expense {
   deletedAt  DateTime?       @map("deleted_at")
 
   // Relations
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category @relation(fields: [categoryId], references: [id])
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category      @relation(fields: [categoryId], references: [id])
+  debtPayments DebtPayment[]
 
   @@index([userId, date])
   @@index([userId, type, date])
@@ -247,6 +254,46 @@ model SavingsGoal {
 
   @@index([userId])
   @@map("savings_goals")
+}
+
+// ==================== DEBTS / INSTALLMENTS (Pro) ====================
+model Debt {
+  id                String     @id @default(uuid())
+  userId            String     @map("user_id")
+  name              String     @db.VarChar(100)
+  creditor          String?    @db.VarChar(100)
+  originalAmount    Decimal    @map("original_amount") @db.Decimal(15, 2)
+  remainingAmount   Decimal    @map("remaining_amount") @db.Decimal(15, 2)
+  installmentAmount Decimal    @map("installment_amount") @db.Decimal(15, 2)
+  dueDay            Int        @map("due_day") // 1–28
+  nextDueDate       DateTime   @map("next_due_date") @db.Date
+  notes             String?    @db.Text
+  status            DebtStatus @default(ACTIVE)
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments DebtPayment[]
+
+  @@index([userId, status])
+  @@index([userId, nextDueDate])
+  @@map("debts")
+}
+
+model DebtPayment {
+  id        String   @id @default(uuid())
+  debtId    String   @map("debt_id")
+  amount    Decimal  @db.Decimal(15, 2)
+  paidAt    DateTime @map("paid_at") @db.Date
+  note      String?  @db.VarChar(255)
+  expenseId String?  @unique @map("expense_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  debt    Debt     @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  expense Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+
+  @@index([debtId, paidAt])
+  @@map("debt_payments")
 }
 
 // ==================== FEEDBACK ====================

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  debtPaymentSchema,
+  debtSchema,
   expenseSchema,
   feedbackSchema,
   loginSchema,
@@ -71,4 +73,26 @@ describe('FE validation schemas (OWASP)', () => {
     ).toBe(true);
     expect(feedbackSchema.safeParse({ message: 'hi' }).success).toBe(false);
   });
+
+  it('debt schemas accept valid payload and reject bad dueDay', () => {
+    expect(
+      debtSchema.safeParse({
+        name: 'Cicilan HP',
+        originalAmount: 5_000_000,
+        installmentAmount: 500_000,
+        dueDay: 15,
+      }).success
+    ).toBe(true);
+    expect(
+      debtSchema.safeParse({
+        name: 'Cicilan HP',
+        originalAmount: 5_000_000,
+        installmentAmount: 500_000,
+        dueDay: 31,
+      }).success
+    ).toBe(false);
+    expect(debtPaymentSchema.safeParse({ amount: 500_000 }).success).toBe(true);
+    expect(debtPaymentSchema.safeParse({ amount: 0 }).success).toBe(false);
+  });
 });
+

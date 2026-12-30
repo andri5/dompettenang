@@ -68,8 +68,16 @@ export const PRO_WELCOME_STEPS: ProWelcomeStep[] = [
     title: 'Target tabungan',
     message:
       'Buat target (misalnya dana darurat), catat setoran, dan pantau progres sampai tercapai.',
-    ctaLabel: 'Mulai pakai Pro',
+    ctaLabel: 'Lanjut',
     href: ROUTES.SAVINGS,
+  },
+  {
+    id: 'debts',
+    title: 'Utang & cicilan',
+    message:
+      'Catat sisa utang, cicilan bulanan, dan jatuh tempo. Saat bayar, bisa sekalian membuat pengeluaran supaya saldo dashboard ikut berubah.',
+    ctaLabel: 'Mulai pakai Pro',
+    href: ROUTES.DEBTS,
   },
 ];
 

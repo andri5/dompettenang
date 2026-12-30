@@ -37,8 +37,9 @@ const optionalSafeNote = z
   .string()
   .max(NOTE_MAX, 'Catatan terlalu panjang')
   .optional()
+  .nullable()
   .transform((v) => {
-    if (v === undefined || v === '') return undefined;
+    if (v === undefined || v === null || v === '') return undefined;
     return normalizeMultiline(v);
   })
   .refine(
@@ -360,6 +361,63 @@ export const updateSavingsSchema = z.object({
 
 export const addSavingsAmountSchema = z.object({
   amount: amountSchema,
+});
+
+// ==================== DEBTS ====================
+
+const dueDaySchema = z
+  .number({ required_error: 'Tanggal jatuh tempo wajib diisi', invalid_type_error: 'Tanggal jatuh tempo harus angka' })
+  .int('Tanggal jatuh tempo harus bilangan bulat')
+  .min(1, 'Tanggal jatuh tempo minimal 1')
+  .max(28, 'Tanggal jatuh tempo maksimal 28');
+
+const optionalCreditor = z
+  .string()
+  .max(80, 'Kreditur terlalu panjang')
+  .optional()
+  .nullable()
+  .transform((v) => {
+    if (v === undefined || v === null || v === '') return null;
+    return normalizeWhitespace(v);
+  })
+  .refine(
+    (v) => v === null || isSafePlainText(v),
+    'Kreditur mengandung karakter tidak diizinkan'
+  );
+
+export const createDebtSchema = z.object({
+  name: safePlainText('Nama utang', 80),
+  creditor: optionalCreditor,
+  originalAmount: amountSchema,
+  remainingAmount: amountSchema.optional(),
+  installmentAmount: amountSchema,
+  dueDay: dueDaySchema,
+  nextDueDate: dateYmdSchema.optional().nullable(),
+  notes: optionalSafeNote,
+});
+
+export const updateDebtSchema = z.object({
+  name: safePlainText('Nama utang', 80).optional(),
+  creditor: optionalCreditor,
+  originalAmount: amountSchema.optional(),
+  remainingAmount: z
+    .number()
+    .finite()
+    .min(0, 'Sisa utang tidak boleh negatif')
+    .max(AMOUNT_MAX)
+    .optional(),
+  installmentAmount: amountSchema.optional(),
+  dueDay: dueDaySchema.optional(),
+  nextDueDate: dateYmdSchema.optional().nullable(),
+  notes: optionalSafeNote,
+  status: z.enum(['ACTIVE', 'PAID_OFF']).optional(),
+});
+
+export const createDebtPaymentSchema = z.object({
+  amount: amountSchema,
+  paidAt: dateYmdSchema.optional(),
+  note: optionalSafeNote,
+  createExpense: z.boolean().optional().default(true),
 });
 
 // ==================== FEEDBACK ====================
