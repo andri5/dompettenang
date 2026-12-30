@@ -52,9 +52,20 @@ echo "==> Building and restarting STAGING containers"
 docker compose -p dompettenang-staging -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" down --remove-orphans || true
 docker compose -p dompettenang-staging -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" up -d --build --force-recreate
 
-echo "==> Restore production api/web DNS + reload Caddy"
-# Staging used to register as hostname "api"/"web" on the shared network.
-docker compose -f "${PROD_COMPOSE}" --env-file "${PROD_ENV}" up -d --force-recreate api web caddy
+echo "==> Reload production Caddy (picks up Caddyfile staging block)"
+# Staging services are named api-staging/web-staging, so they never register
+# the production hostnames "api"/"web" on the shared network. Earlier versions
+# ran `up -d --force-recreate api web caddy` here, which restarted production
+# on every staging deploy. A graceful Caddy reload is all that is needed now.
+if docker compose -f "${PROD_COMPOSE}" --env-file "${PROD_ENV}" ps --status running --services 2>/dev/null | grep -qx caddy; then
+  if ! docker compose -f "${PROD_COMPOSE}" --env-file "${PROD_ENV}" exec -T caddy \
+    caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile; then
+    echo "    WARNING: caddy reload failed — production keeps serving its previous config"
+    echo "    Fix deploy/Caddyfile and reload manually: docker compose -f ${PROD_COMPOSE} exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile"
+  fi
+else
+  echo "    production caddy container not running — reload skipped"
+fi
 
 echo "==> Staging container status"
 docker compose -p dompettenang-staging -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" ps
