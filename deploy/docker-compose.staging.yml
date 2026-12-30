@@ -9,7 +9,7 @@
 #   cp deploy/.env.staging.example deploy/.env.staging
 #   # edit secrets
 #   docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging up -d --build
-#   # reload prod Caddy (picks up Caddyfile staging block):
+#   # reload prod Caddy (picks up conf.d/staging.caddy):
 #   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d caddy
 
 name: dompettenang-staging

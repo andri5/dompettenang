@@ -1,75 +1,8 @@
-# Same-origin: browser → https://DOMAIN/api/v1 → API
-#               browser → https://DOMAIN/*     → Web
-# This keeps HttpOnly cookies working with SameSite=Lax.
+# Dompet Tenang — Caddy config (entrypoint)
+#
+# All site definitions live in conf.d/*.caddy and are imported here in
+# alphabetical order. Keep any global options (admin, servers, logging, etc.)
+# in this file at the very top if needed.
 
-{$DOMAIN} {
-	encode gzip zstd
+import conf.d/*.caddy
 
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
-	}
-
-	handle /api/* {
-		request_body {
-			max_size 12MB
-		}
-		reverse_proxy api:3001 {
-			transport http {
-				read_timeout 5m
-				write_timeout 5m
-				response_header_timeout 5m
-			}
-		}
-	}
-
-	# Static APK / artifacts (mounted at /srv/downloads)
-	# e.g. https://DOMAIN/download/dompet-tenang.apk
-	# Missing files fall back to branded 404.html (not API JSON).
-	handle_path /download/* {
-		root * /srv/downloads
-		header X-Content-Type-Options nosniff
-		@apk path *.apk *.aab
-		header @apk Content-Disposition "attachment"
-		try_files {path} /404.html
-		file_server
-	}
-
-	handle {
-		reverse_proxy web:80
-	}
-}
-
-www.{$DOMAIN} {
-	redir https://{$DOMAIN}{uri} permanent
-}
-
-# Staging (same VPS) — containers api-staging / web-staging from docker-compose.staging.yml
-staging.{$DOMAIN} {
-	encode gzip zstd
-
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
-		X-Robots-Tag "noindex, nofollow"
-	}
-
-	handle /api/* {
-		request_body {
-			max_size 12MB
-		}
-		reverse_proxy api-staging:3001 {
-			transport http {
-				read_timeout 5m
-				write_timeout 5m
-				response_header_timeout 5m
-			}
-		}
-	}
-
-	handle {
-		reverse_proxy web-staging:80
-	}
-}

@@ -1,0 +1,30 @@
+# Staging site (same VPS) — containers api-staging / web-staging from
+# docker-compose.staging.yml. Joined to production Caddy via prod_edge network.
+
+staging.{$DOMAIN} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy api-staging:3001 {
+			transport http {
+				read_timeout 5m
+				write_timeout 5m
+				response_header_timeout 5m
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy web-staging:80
+	}
+}

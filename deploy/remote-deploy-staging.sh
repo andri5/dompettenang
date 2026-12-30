@@ -52,7 +52,7 @@ echo "==> Building and restarting STAGING containers"
 docker compose -p dompettenang-staging -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" down --remove-orphans || true
 docker compose -p dompettenang-staging -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" up -d --build --force-recreate
 
-echo "==> Reload production Caddy (picks up Caddyfile staging block)"
+echo "==> Reload production Caddy (picks up conf.d/staging.caddy)"
 # Staging services are named api-staging/web-staging, so they never register
 # the production hostnames "api"/"web" on the shared network. Earlier versions
 # ran `up -d --force-recreate api web caddy` here, which restarted production
