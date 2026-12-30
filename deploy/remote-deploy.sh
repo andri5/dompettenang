@@ -34,15 +34,11 @@ else
   echo "==> Skipping git pull (release uploaded by CI)"
 fi
 
-echo "==> Heal staging DNS collision (if staging uses old api/web service names)"
-# Staging used to join the Caddy network as hostname "api"/"web", stealing
-# production traffic. Recreate staging with api-staging/web-staging names.
-STAGING_COMPOSE="deploy/docker-compose.staging.yml"
-STAGING_ENV="deploy/.env.staging"
-if [[ -f "${STAGING_COMPOSE}" && -f "${STAGING_ENV}" ]]; then
-  docker compose -p dompettenang-staging -f "${STAGING_COMPOSE}" --env-file "${STAGING_ENV}" down --remove-orphans || true
-  docker compose -p dompettenang-staging -f "${STAGING_COMPOSE}" --env-file "${STAGING_ENV}" up -d --force-recreate || true
-fi
+# NOTE: staging (project "dompettenang-staging") is deployed only by
+# deploy/remote-deploy-staging.sh. The production deploy must never touch it:
+# recreating the whole staging stack used to bounce staging (incl. its DB) on
+# every production deploy. Staging services are already named api-staging /
+# web-staging, so the old "Heal staging DNS collision" block is no longer needed.
 
 echo "==> Building and restarting production containers"
 docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" up -d --build --force-recreate api web caddy
