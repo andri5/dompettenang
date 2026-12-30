@@ -18,6 +18,7 @@ import {
   RecurringPage,
   InsightPage,
   SavingsPage,
+  DebtsPage,
   LandingPage,
   AdminLayout,
   AdminOverview,
@@ -192,6 +193,19 @@ const appRoutes = [
           description="Pantau progres saving goals — fitur Pro"
         >
           <SavingsPage />
+        </ProFeatureGate>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: ROUTES.DEBTS,
+    element: (
+      <ProtectedRoute>
+        <ProFeatureGate
+          title="Utang & Cicilan"
+          description="Pantau sisa utang dan jatuh tempo cicilan — fitur Pro"
+        >
+          <DebtsPage />
         </ProFeatureGate>
       </ProtectedRoute>
     ),

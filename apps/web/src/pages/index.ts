@@ -11,6 +11,7 @@ export { BudgetPage } from './budget';
 export { RecurringPage } from './recurring';
 export { InsightPage } from './insight';
 export { SavingsPage } from './savings';
+export { DebtsPage } from './debts';
 export { LandingPage } from './landing';
 export {
   AdminLayout,

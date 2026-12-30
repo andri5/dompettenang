@@ -46,7 +46,7 @@
 
 ## Fitur API terkait produk
 
-- Auth singkat (email + password), transaksi, kategori (seed default anti-dobel), budget, dashboard + monthly insight (Pro)
+- Auth singkat (email + password), transaksi, kategori (seed default anti-dobel), budget, dashboard + monthly insight (Pro), debts/cicilan (Pro)
 - Upload struk: `POST /api/v1/uploads/receipt` (gambar/PDF saja — **endpoint OCR `/receipt/scan` sudah dihapus**)
 - Billing Pro manual (bukti transfer + email admin/user), admin flags/legal/feedback
 - Cadangan harian Postgres + uploads (lihat docs root)
@@ -355,6 +355,16 @@ Item di daftar menyertakan `balanceAfter` (saldo buku setelah transaksi itu). Di
 |--------|----------|-------------|------|
 | GET | `/dashboard/summary` | Get dashboard summary | ✅ |
 | GET | `/dashboard/monthly-insight` | Bandingkan bulan ini vs bulan lalu (Pro) | ✅ |
+
+#### 💳 Debts / Cicilan (Pro)
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/debts` | Daftar utang (+ `?dueSoon=1`) | ✅ Pro |
+| POST | `/debts` | Buat utang | ✅ Pro |
+| PATCH | `/debts/:id` | Update utang | ✅ Pro |
+| DELETE | `/debts/:id` | Hapus utang | ✅ Pro |
+| POST | `/debts/:id/payments` | Catat pembayaran (opsional buat expense) | ✅ Pro |
 
 **Response includes:**
 - Today's expenses (total & count)

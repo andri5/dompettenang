@@ -27,6 +27,7 @@ import {
   Repeat,
   MoreHorizontal,
   Target,
+  CreditCard,
   Shield,
   Sparkles,
 } from 'lucide-react';
@@ -100,6 +101,14 @@ const primaryNav: Array<{
     pro: true,
   },
   {
+    icon: CreditCard,
+    label: 'Utang & Cicilan',
+    shortLabel: 'Utang',
+    path: ROUTES.DEBTS,
+    flag: 'debts',
+    pro: true,
+  },
+  {
     icon: Repeat,
     label: 'Transaksi Otomatis',
     shortLabel: 'Otomatis',
@@ -148,6 +157,13 @@ const moreMenuItems: Array<{
     pro: true,
   },
   {
+    icon: CreditCard,
+    label: 'Utang & Cicilan',
+    path: ROUTES.DEBTS,
+    flag: 'debts',
+    pro: true,
+  },
+  {
     icon: Repeat,
     label: 'Transaksi Otomatis',
     path: ROUTES.RECURRING,
@@ -177,6 +193,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { user, logout, setUser } = useAuthStore();
   const { isSidebarOpen, toggleSidebar, setMobileMenuOpen } = useUIStore();
   const showSavings = useFeatureEnabled('savings_goals');
+  const showDebts = useFeatureEnabled('debts');
   const showRecurring = useFeatureEnabled('recurring_transactions');
   const showAdminPanel = useFeatureEnabled('admin_panel');
   const isPro = hasProAccess(user);
@@ -246,6 +263,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const flagOn = (flag?: FeatureFlagKey) => {
     if (!flag) return true;
     if (flag === 'savings_goals') return showSavings;
+    if (flag === 'debts') return showDebts;
     if (flag === 'recurring_transactions') return showRecurring;
     return true;
   };
