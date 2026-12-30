@@ -3,6 +3,7 @@ import { prisma } from '../utils/prisma.js';
 export type FeatureFlagKey =
   | 'market_widget'
   | 'savings_goals'
+  | 'debts'
   | 'recurring_transactions'
   | 'feedback_form'
   | 'budget_alerts'
@@ -25,6 +26,12 @@ const DEFAULT_FLAGS: Array<{
     key: 'savings_goals',
     label: 'Target Tabungan',
     description: 'Aktifkan menu dan fitur target tabungan (Savings).',
+    isEnabled: true,
+  },
+  {
+    key: 'debts',
+    label: 'Utang & Cicilan',
+    description: 'Aktifkan menu dan fitur pantau utang/cicilan (Pro).',
     isEnabled: true,
   },
   {

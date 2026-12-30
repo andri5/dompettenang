@@ -2,7 +2,7 @@
 
 **Versi aplikasi: 1.1.0**
 
-Aplikasi pencatatan keuangan pribadi (pemasukan & pengeluaran). Gratis untuk catat, budget, dan export Excel. **Pro Lifetime** menambah peringatan budget, insight bulanan, tabungan, transaksi otomatis, PDF, dan bagikan ringkasan.
+Aplikasi pencatatan keuangan pribadi (pemasukan & pengeluaran). Gratis untuk catat, budget, dan export Excel. **Pro Lifetime** menambah peringatan budget, insight bulanan, tabungan, utang & cicilan, transaksi otomatis, PDF, dan bagikan ringkasan.
 
 ## Project Structure
 
@@ -35,7 +35,8 @@ Monorepo:
 
 - **Peringatan budget** — Banner di dashboard saat budget total atau kategori mencapai 80% dan 100%. Notifikasi browser sekali per ambang batas per bulan bila diizinkan
 - **Insight bulanan** — Di dashboard dan menu `/insight`: satu kalimat perbandingan pengeluaran sampai tanggal yang sama, plus kategori terbesar. Endpoint `GET /dashboard/monthly-insight` (403 jika bukan Pro). Kartu Pemberitahuan gratis disembunyikan untuk Pro/ADMIN
-- **Target tabungan** (`/savings`) dan **transaksi otomatis** (`/recurring`)
+- **Target tabungan** (`/savings`), **utang & cicilan** (`/debts`), dan **transaksi otomatis** (`/recurring`)
+- **Utang & cicilan** — pantau sisa pokok, cicilan rutin, jatuh tempo; catat bayar (opsional buat pengeluaran); banner H−7 / terlambat di dashboard. Model sederhana (bukan amortisasi bunga bank). Flag admin `debts`
 - **Export PDF** dan **bagikan ringkasan** dari mobile (caption + OG image)
 - **Splash panduan Pro** — sekali per akun setelah plan menjadi PRO (tanpa logout paksa)
 - **Upgrade manual** — transfer bank + unggah bukti. Admin mendapat email saat bukti masuk; pembeli mendapat email saat disetujui atau ditolak. Admin menolak wajib memilih alasan: bukti kurang jelas, kode transfer salah, atau nominal/rekening salah

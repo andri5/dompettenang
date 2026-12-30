@@ -29,7 +29,7 @@ App lokal: http://127.0.0.1:5173/ — API lewat `VITE_API_URL=/api/v1`.
 **Pro**
 
 - `/upgrade`, `/insight`, dashboard (peringatan budget 80%/100% + insight bulanan satu kalimat; tanpa kartu Pemberitahuan)
-- Tabungan, transaksi otomatis, export PDF / bagikan ringkasan
+- Tabungan, utang & cicilan (`/debts`), transaksi otomatis, export PDF / bagikan ringkasan
 
 **Admin**
 

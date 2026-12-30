@@ -4,6 +4,7 @@ import api from '@/lib/api';
 export type FeatureFlagKey =
   | 'market_widget'
   | 'savings_goals'
+  | 'debts'
   | 'recurring_transactions'
   | 'feedback_form'
   | 'budget_alerts'

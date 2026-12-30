@@ -116,6 +116,7 @@ export const ROUTES = {
   INSIGHT: '/insight',
   RECURRING: '/recurring',
   SAVINGS: '/savings',
+  DEBTS: '/debts',
   ADMIN: '/admin',
   ADMIN_USERS: '/admin/users',
   ADMIN_FEEDBACK: '/admin/feedback',

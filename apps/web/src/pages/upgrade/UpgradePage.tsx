@@ -200,6 +200,8 @@ export function UpgradePage() {
                 <ul className="mt-6 space-y-2.5 text-sm text-ink">
                   {[
                     'Insight bulanan vs bulan lalu',
+                    'Utang & cicilan + pengingat jatuh tempo',
+                    'Target tabungan & transaksi otomatis',
                     'Export laporan PDF',
                     'Bagikan ringkasan dari mobile',
                     'Akses Pro tanpa langganan bulanan',
