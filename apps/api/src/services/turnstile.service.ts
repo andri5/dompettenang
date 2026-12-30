@@ -10,24 +10,73 @@ type TurnstileApiResponse = {
   'error-codes'?: string[];
 };
 
+/**
+ * Cloudflare error codes that mean our side is broken (secret key / request),
+ * not the visitor's token. Auth must not be blocked while that is true.
+ * https://developers.cloudflare.com/turnstile/get-started/server-side-validation/#error-codes
+ */
+const SERVER_SIDE_ERROR_CODES = new Set([
+  'missing-input-secret',
+  'invalid-input-secret',
+  'bad-request',
+  'internal-error',
+]);
+
+type TurnstileVerifyResult = {
+  success: boolean;
+  errorCodes: string[];
+  /** Failure caused by our config / Cloudflare, not by the visitor */
+  serverSide: boolean;
+};
+
+let warnedMissingKeys = false;
+
+function turnstileKeys() {
+  return {
+    siteKey: config.turnstile.siteKey.trim(),
+    secretKey: config.turnstile.secretKey.trim(),
+  };
+}
+
+function warnDisabledMissingKeys(siteKey: string, secretKey: string) {
+  if (warnedMissingKeys) return;
+  warnedMissingKeys = true;
+  const missing = [
+    siteKey ? null : 'TURNSTILE_SITE_KEY',
+    secretKey ? null : 'TURNSTILE_SECRET_KEY',
+  ].filter(Boolean);
+  console.error(
+    `[turnstile] captcha_auth ON but ${missing.join(' & ')} missing — captcha disabled so login stays possible. ` +
+      'Set the key(s) in deploy/.env.production and restart the API container.'
+  );
+}
+
+/**
+ * Captcha is enforced only when the flag is ON *and* both keys are configured.
+ * Clients render the widget from this same condition, so web/mobile and the
+ * API can never disagree (a mismatch used to lock everyone out of login).
+ */
 export async function getCaptchaPublicConfig() {
   const flagOn = await isFeatureEnabled('captcha_auth');
-  const siteKey = config.turnstile.siteKey;
-  const enabled = flagOn && Boolean(siteKey);
+  const { siteKey, secretKey } = turnstileKeys();
+  const keysReady = Boolean(siteKey && secretKey);
+  const enabled = flagOn && keysReady;
 
   return {
     enabled,
     provider: 'turnstile' as const,
     siteKey: enabled ? siteKey : null,
-    /** Flag on but missing keys — admin should set TURNSTILE_* env */
-    misconfigured: flagOn && !siteKey,
+    /** Flag on but keys incomplete — admin should set TURNSTILE_* env */
+    misconfigured: flagOn && !keysReady,
   };
 }
 
 /**
- * Enforce captcha when feature flag is on.
- * Dev without secret: skip with warning (local still usable).
- * Prod without secret: reject.
+ * Enforce captcha when the feature flag is ON and Turnstile keys are set.
+ *
+ * Fails OPEN on misconfiguration or Cloudflare outages: a missing key or a
+ * broken secret must never block login/register/forgot-password for everyone.
+ * Missing/invalid/expired visitor tokens still fail closed (CAPTCHA_FAILED).
  */
 export async function assertCaptchaIfRequired(
   captchaToken: string | undefined,
@@ -36,14 +85,9 @@ export async function assertCaptchaIfRequired(
   const flagOn = await isFeatureEnabled('captcha_auth');
   if (!flagOn) return;
 
-  const secret = config.turnstile.secretKey;
-  if (!secret) {
-    if (config.isProduction) {
-      throw new Error('CAPTCHA_MISCONFIGURED');
-    }
-    console.warn(
-      '[turnstile] captcha_auth ON but TURNSTILE_SECRET_KEY missing — skipped in development'
-    );
+  const { siteKey, secretKey } = turnstileKeys();
+  if (!siteKey || !secretKey) {
+    warnDisabledMissingKeys(siteKey, secretKey);
     return;
   }
 
@@ -51,18 +95,28 @@ export async function assertCaptchaIfRequired(
     throw new Error('CAPTCHA_REQUIRED');
   }
 
-  const ok = await verifyTurnstileToken(captchaToken.trim(), remoteIp);
-  if (!ok) {
-    throw new Error('CAPTCHA_FAILED');
+  const result = await verifyTurnstileTokenDetailed(captchaToken.trim(), remoteIp);
+  if (result.success) return;
+
+  if (result.serverSide) {
+    console.error(
+      `[turnstile] verification unavailable (${result.errorCodes.join(', ') || 'network'}) — ` +
+        'allowing auth without captcha so login is not locked out'
+    );
+    return;
   }
+
+  throw new Error('CAPTCHA_FAILED');
 }
 
-export async function verifyTurnstileToken(
+async function verifyTurnstileTokenDetailed(
   token: string,
   remoteIp?: string
-): Promise<boolean> {
-  const secret = config.turnstile.secretKey;
-  if (!secret) return false;
+): Promise<TurnstileVerifyResult> {
+  const { secretKey: secret } = turnstileKeys();
+  if (!secret) {
+    return { success: false, errorCodes: ['missing-input-secret'], serverSide: true };
+  }
 
   const body = new URLSearchParams();
   body.set('secret', secret);
@@ -75,13 +129,27 @@ export async function verifyTurnstileToken(
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
-    const data = (await res.json()) as TurnstileApiResponse;
-    if (!data.success && data['error-codes']?.length) {
-      console.warn('[turnstile] verify failed:', data['error-codes'].join(', '));
+    if (!res.ok) {
+      console.error(`[turnstile] siteverify HTTP ${res.status}`);
+      return { success: false, errorCodes: [`http-${res.status}`], serverSide: true };
     }
-    return Boolean(data.success);
+    const data = (await res.json()) as TurnstileApiResponse;
+    const errorCodes = data['error-codes'] ?? [];
+    const serverSide = errorCodes.some((code) => SERVER_SIDE_ERROR_CODES.has(code));
+    if (!data.success) {
+      console.warn(`[turnstile] verify failed: ${errorCodes.join(', ') || 'unknown'}`);
+    }
+    return { success: Boolean(data.success), errorCodes, serverSide };
   } catch (err) {
     console.error('[turnstile] verify request error', err);
-    return false;
+    return { success: false, errorCodes: [], serverSide: true };
   }
+}
+
+export async function verifyTurnstileToken(
+  token: string,
+  remoteIp?: string
+): Promise<boolean> {
+  const result = await verifyTurnstileTokenDetailed(token, remoteIp);
+  return result.success;
 }

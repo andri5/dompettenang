@@ -317,7 +317,7 @@ export function RegisterScreen({ navigation }: Props) {
           {captchaLoading ? <Text style={styles.hint}>Memuat captcha…</Text> : null}
           {captcha?.misconfigured ? (
             <Text style={[styles.hint, { color: colors.amber, fontWeight: '700' }]}>
-              Captcha aktif, kunci Turnstile belum diset di server.
+              Verifikasi captcha dinonaktifkan sementara. Kamu tetap bisa mendaftar.
             </Text>
           ) : null}
           {captchaConfigError ? (

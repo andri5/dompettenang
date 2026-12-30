@@ -20,19 +20,8 @@ import type { AuthenticatedRequest } from '../types/index.js';
 const CAPTCHA_CLIENT_MSG = 'Verifikasi captcha gagal. Silakan coba lagi.';
 
 function captchaErrorResponse(res: Response, message: string): boolean {
-  if (
-    message === 'CAPTCHA_REQUIRED' ||
-    message === 'CAPTCHA_FAILED' ||
-    message === 'CAPTCHA_MISCONFIGURED'
-  ) {
-    sendError(
-      res,
-      message === 'CAPTCHA_MISCONFIGURED'
-        ? 'Captcha belum dikonfigurasi di server.'
-        : CAPTCHA_CLIENT_MSG,
-      message === 'CAPTCHA_MISCONFIGURED' ? 503 : 400,
-      'CAPTCHA_FAILED'
-    );
+  if (message === 'CAPTCHA_REQUIRED' || message === 'CAPTCHA_FAILED') {
+    sendError(res, CAPTCHA_CLIENT_MSG, 400, 'CAPTCHA_FAILED');
     return true;
   }
   return false;

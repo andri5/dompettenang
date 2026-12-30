@@ -61,6 +61,36 @@ Jangan push langsung ke `main` kecuali hotfix darurat.
 
 Script di server: `deploy/remote-deploy.sh`, `deploy/remote-deploy-staging.sh`.
 
+## Captcha (Cloudflare Turnstile)
+
+Flag `captcha_auth` (Admin → Feature Flags) hanya **benar-benar aktif** kalau dua env ini terisi di
+`deploy/.env.production`:
+
+```dotenv
+TURNSTILE_SITE_KEY=...   # public, dari Cloudflare Dashboard → Turnstile → widget domain
+TURNSTILE_SECRET_KEY=... # rahasia, hanya di API
+```
+
+Widget Turnstile harus dibuat untuk hostname `dompet-tenang.web.id` (dan
+`staging.dompet-tenang.web.id` untuk staging). Setelah env diisi:
+
+```bash
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d api
+```
+
+Cek status: `GET https://dompet-tenang.web.id/api/v1/auth/captcha-config` →
+`{"enabled":true,"siteKey":"...","misconfigured":false}`.
+
+Captcha bersifat **fail-open** (tidak mengunci login):
+
+- Flag ON tetapi kunci belum lengkap → captcha dilewati, log API mencatat
+  `[turnstile] captcha_auth ON but TURNSTILE_* missing`, dan endpoint di atas mengembalikan
+  `misconfigured: true`. Halaman admin Feature Flags menampilkan statusnya.
+- Cloudflare tidak bisa dihubungi / secret ditolak (`invalid-input-secret`, `internal-error`)
+  → login tetap jalan dan error dicatat di log API.
+- Token visitor yang kosong, salah, atau kedaluwarsa (`invalid-input-response`,
+  `timeout-or-duplicate`) tetap ditolak (`400 CAPTCHA_FAILED`).
+
 ## Cadangan production
 
 Setiap hari 02:15 WIB, `deploy/backup.sh` menyimpan dump Postgres dan folder upload ke `/var/backups/dompettenang` di VPS (di luar folder aplikasi, disimpan 14 hari). Deploy berikutnya memasang ulang script yang sama ke `/usr/local/sbin/dompettenang-backup`.

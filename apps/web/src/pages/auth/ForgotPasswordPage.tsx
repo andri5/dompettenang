@@ -137,7 +137,8 @@ export function ForgotPasswordPage() {
             )}
             {captcha?.misconfigured && (
               <p className="text-xs text-amber-700">
-                Captcha diaktifkan admin tetapi kunci Turnstile belum diset di server.
+                Verifikasi captcha sedang dinonaktifkan sementara. Kamu tetap bisa meminta link
+                reset.
               </p>
             )}
 
